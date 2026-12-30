@@ -1,0 +1,112 @@
+<?php
+require_once __DIR__ . '/includes/init.php';
+require_login();
+$msg = '';
+$userid = $_SESSION['detsuid'];
+if (isset($_POST['delid'])) {
+    $stmt = db('DELETE FROM tblexpense WHERE ID=? AND UserId=?', (int) post('delid'), $userid);
+    redirect('manage-expense.php?' . ($stmt->affected_rows ? 'deleted=1' : 'notfound=1'));
+}
+if (isset($_GET['added'])) { $msg = 'Expense has been added'; }
+if (isset($_GET['deleted'])) { $msg = 'Record successfully deleted'; }
+if (isset($_GET['notfound'])) { $msg = 'Record not found'; }
+?>
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Daily Expense Tracker || Manage Expense</title>
+	<link href="css/bootstrap.min.css" rel="stylesheet">
+	<link href="css/font-awesome.min.css" rel="stylesheet">
+	<link href="css/datepicker3.css" rel="stylesheet">
+	<link href="css/styles.css" rel="stylesheet">
+	
+	<!--Custom Font-->
+	<link href="https://fonts.googleapis.com/css?family=Montserrat:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+	<!--[if lt IE 9]>
+	<script src="js/html5shiv.js"></script>
+	<script src="js/respond.min.js"></script>
+	<![endif]-->
+</head>
+<body>
+	<?php include_once('includes/header.php');?>
+	<?php include_once('includes/sidebar.php');?>
+		
+	<div class="col-sm-9 col-sm-offset-3 col-lg-10 col-lg-offset-2 main">
+		<div class="row">
+			<ol class="breadcrumb">
+				<li><a href="#">
+					<em class="fa fa-home"></em>
+				</a></li>
+				<li class="active">Expense</li>
+			</ol>
+		</div><!--/.row-->
+		
+		
+				
+		
+		<div class="row">
+			<div class="col-lg-12">
+			
+				
+				
+				<div class="panel panel-default">
+					<div class="panel-heading">Expense</div>
+					<div class="panel-body">
+						<p style="font-size:16px; color:red" align="center"> <?php if($msg){
+    echo e($msg);
+  }  ?> </p>
+						<div class="col-md-12">
+							
+							<div class="table-responsive">
+            <table class="table table-bordered mg-b-0">
+              <thead>
+                <tr>
+                  <th>S.NO</th>
+                  <th>Expense Item</th>
+                  <th>Expense Cost</th>
+                  <th>Expense Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+              <?php
+              $cnt = 1;
+              foreach (db_all('SELECT * FROM tblexpense WHERE UserId=? ORDER BY ExpenseDate DESC, ID DESC', $userid) as $row) { ?>
+                <tr>
+                  <td><?php echo $cnt++; ?></td>
+                  <td><?php echo e($row['ExpenseItem']); ?></td>
+                  <td><?php echo e($row['ExpenseCost']); ?></td>
+                  <td><?php echo e($row['ExpenseDate']); ?></td>
+                  <td>
+                    <form method="post" action="manage-expense.php" onsubmit="return confirm('Delete this expense?');">
+                      <?php echo csrf_field(); ?>
+                      <input type="hidden" name="delid" value="<?php echo (int) $row['ID']; ?>">
+                      <button type="submit" class="btn btn-link">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <?php } ?>
+              </tbody>
+            </table>
+          </div>
+						</div>
+					</div>
+				</div><!-- /.panel-->
+			</div><!-- /.col-->
+			<?php include_once('includes/footer.php');?>
+		</div><!-- /.row -->
+	</div><!--/.main-->
+	
+<script src="js/jquery-1.11.1.min.js"></script>
+	<script src="js/bootstrap.min.js"></script>
+	<script src="js/chart.min.js"></script>
+	<script src="js/chart-data.js"></script>
+	<script src="js/easypiechart.js"></script>
+	<script src="js/easypiechart-data.js"></script>
+	<script src="js/bootstrap-datepicker.js"></script>
+	<script src="js/custom.js"></script>
+	
+</body>
+</html>
